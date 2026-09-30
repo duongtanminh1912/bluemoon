@@ -1,0 +1,9 @@
+target/
+anh-man-hinh/
+*.class
+*.iml
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
