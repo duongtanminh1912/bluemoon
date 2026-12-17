@@ -21,7 +21,9 @@ public class PhieuThuTableModel extends BangModel<PhieuThu> {
             case 4 -> CurrencyUtil.so(p.getSoTien());
             case 5 -> p.getTenHinhThuc();
             case 6 -> p.getTenNguoiThu();
-            case 7 -> p.isDaHuy() ? "Đã huỷ" : "Hợp lệ";
+            case 7 -> !p.isDaHuy() ? "Hợp lệ"
+                    : (p.getLyDoHuy() == null || p.getLyDoHuy().isBlank())
+                      ? "Đã huỷ" : "Đã huỷ: " + p.getLyDoHuy();
             default -> "";
         };
     }

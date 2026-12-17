@@ -1,0 +1,133 @@
+=== KIEM THU LOGIC NGHIEP VU BLUEMOON ===
+
+
+--- Bam mat khau ---
+  [DAT ] Mat khau dung thi kiem tra thanh cong
+  [DAT ] Mat khau sai thi kiem tra that bai
+  [DAT ] Mat khau rong thi kiem tra that bai
+  [DAT ] Chuoi hash hong thi tra ve false chu khong nem ngoai le
+  [DAT ] Mat khau null thi tra ve false
+  [DAT ] Hai lan bam cung mat khau cho ra hai chuoi khac nhau (co salt)
+  [DAT ] Nhung ca hai chuoi deu kiem tra dung
+  [DAT ] Chuoi hash khong chua mat khau goc
+
+--- Cong thuc tinh so tien phai nop ---
+  [DAT ] Phi dich vu theo dien tich 75,50 x 8.500
+  [DAT ] Phi gui xe 2 xe x 70.000
+  [DAT ] Phi co dinh khong phu thuoc dien tich
+  [DAT ] Ho khong co xe thi phi gui xe bang 0
+  [DAT ] Dien tich le van ra so nguyen dong
+  [DAT ] Nua dong duoc lam tron len (645.952,50 -> 645.953)
+  [DAT ] Ket qua luon co scale 0, khong con phan thap phan
+  [DAT ] Can ho chua khai dien tich thi nem ngoai le
+
+--- Chuyen trang thai khoan phai nop ---
+  [DAT ] Chua nop dong nao
+  [DAT ] Nop mot phan
+  [DAT ] Nop dung du
+  [DAT ] Nop thua van tinh la da nop du
+  [DAT ] Thieu dung 1 dong van la nop mot phan
+  [DAT ] Nop thua thi con no bang 0, khong am
+  [DAT ] Nop 400.000 tren 1.000.000 thi con no 600.000
+  [DAT ] ... va trang thai la nop mot phan
+
+--- Doc so tien va ngay nguoi dung nhap ---
+  [DAT ] Go so tran
+  [DAT ] Go co dau cham ngan cach
+  [DAT ] Go co dau cach
+  [DAT ] Go kem don vi
+  [DAT ] Go chu thi bao loi
+  [DAT ] Bo trong thi bao loi
+  [DAT ] Hien thi ngay dang dd/MM/yyyy
+  [DAT ] Doc nguoc lai dung ngay
+  [DAT ] Ngay sai dinh dang thi bao loi
+  [DAT ] Ngay khong ton tai thi bao loi
+  [DAT ] Tien hien thi co dau ngan cach hang nghin
+
+--- Kiem tra hop le khi tao khoan thu ---
+  [DAT ] Khoan thu day du thong tin thi qua duoc
+  [DAT ] Thieu ten khoan thu thi bao loi
+  [DAT ] Khoan bat buoc ma don gia bang 0 thi bao loi
+  [DAT ] Don gia am thi bao loi
+  [DAT ] Khoan tu nguyen khong can don gia
+  [DAT ] Han nop truoc ngay bat dau thi bao loi
+  [DAT ] Tinh theo so luong ma chua chon loai xe thi bao loi
+
+--- Ty le hoan thanh trong thong ke ---
+  [DAT ] Thu 750.000 tren 1.000.000 thi ty le 75,0%
+  [DAT ] ... va con no 250.000
+  [DAT ] Khoan tu nguyen khong co ty le (tra ve null, khong phai 0%)
+  [DAT ] Ky chua co du lieu thi khong nem loi chia cho 0
+  [DAT ] ... va tra ve null
+
+--- Doc so tien thanh chu ---
+  [DAT ] 641.750
+  [DAT ] Khong dong
+  [DAT ] 1.000.000
+  [DAT ] 21 doc la hai muoi mot (mot -> mot)
+  [DAT ] 25 doc la hai muoi lam (nam -> lam)
+  [DAT ] 15 doc la muoi lam
+  [DAT ] 105 doc la mot tram le nam
+  [DAT ] 110 doc la mot tram muoi
+  [DAT ] 100 doc la mot tram
+  [DAT ] So hang ty doc duoc
+
+--- Xuat bao cao ra CSV ---
+  [DAT ] File bat dau bang BOM UTF-8 de Excel doc dung tieng Viet
+  [DAT ] Giu nguyen dau tieng Viet
+  [DAT ] Dung dau cham phay de ngan cot
+  [DAT ] O chua dau cham phay duoc boc trong dau nhay kep
+  [DAT ] Dau nhay kep ben trong o duoc nhan doi
+  [DAT ] File co 1 dong tieu de va 3 dong du lieu
+
+--- Kiem tra phuong tien ---
+  [DAT ] Bien so xe may 29A1-12345 hop le
+  [DAT ] Bien so o to 30G-888.88 hop le
+  [DAT ] Bien so cu 4 so 30LD-1234 hop le
+  [DAT ] Bien so thieu gach noi bi tu choi
+  [DAT ] Bien so chu thuong chua chuan hoa bi tu choi
+  [DAT ] Bien so rong bi tu choi
+  [DAT ] Chuan hoa: bo khoang trang va viet hoa
+  [DAT ] Chuan hoa null ra chuoi rong
+  [DAT ] Xe hop le duoc chap nhan
+  [DAT ] ... va bien so duoc luu o dang chuan
+  [DAT ] Chua chon ho thi bi tu choi
+  [DAT ] Bien so sai dang bi tu choi
+  [DAT ] Loai xe la thi bi tu choi
+  [DAT ] Ngay dang ky o tuong lai bi tu choi
+  [DAT ] Ngay ngung truoc ngay dang ky bi tu choi
+  [DAT ] Ngay ngung bang ngay dang ky duoc chap nhan
+  [DAT ] Xe chua co ngay ngung la dang gui
+  [DAT ] Xe co ngay ngung khong con dang gui
+  [DAT ] Ten loai xe O_TO
+
+--- Kiem tra hoa don dich vu ---
+  [DAT ] Ky 2026-09 hop le
+  [DAT ] Ky thang 13 bi tu choi
+  [DAT ] Ky thang 00 bi tu choi
+  [DAT ] Ky dang 09/2026 bi tu choi
+  [DAT ] Ky null bi tu choi
+  [DAT ] Hoa don hop le duoc chap nhan
+  [DAT ] ... va ky duoc cat khoang trang
+  [DAT ] So tien bang 0 bi tu choi
+  [DAT ] So tien am bi tu choi
+  [DAT ] Loai hoa don la bi tu choi
+  [DAT ] Ngay thong bao o tuong lai bi tu choi
+  [DAT ] Chua chon ho thi bi tu choi
+  [DAT ] Ten loai NUOC
+
+--- Hieu luc tam tru ---
+  [DAT ] Dang trong khoang ngay thi con hieu luc
+  [DAT ] Da qua ngay ket thuc thi het hieu luc
+  [DAT ] Chua toi ngay bat dau thi chua hieu luc
+  [DAT ] Bat dau va ket thuc cung hom nay van con hieu luc
+
+--- Doc dien tich can ho ---
+  [DAT ] Dau phay thap phan 75,5
+  [DAT ] Dau cham thap phan 68.33
+  [DAT ] So nguyen 110
+  [DAT ] Dien tich 0 bi tu choi
+  [DAT ] Chu cai bi tu choi
+  [DAT ] De trong bi tu choi
+
+=== KET QUA: 105 dat, 0 truot ===

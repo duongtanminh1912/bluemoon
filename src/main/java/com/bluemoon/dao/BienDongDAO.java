@@ -28,14 +28,20 @@ public class BienDongDAO {
     }
 
     public int insert(BienDongNhanKhau bd) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection()) {
+            return insert(c, bd);
+        }
+    }
+
+    /** Chen trong transaction cua nguoi goi. */
+    public int insert(Connection c, BienDongNhanKhau bd) throws SQLException {
         String sql = """
                 INSERT INTO bien_dong_nhan_khau
                     (nhan_khau_id, loai_bien_dong, ngay_bien_dong,
                      ho_khau_cu_id, ho_khau_moi_id, ghi_chu)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """;
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps =
+        try (PreparedStatement ps =
                      c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, bd.getNhanKhauId());
             ps.setString(2, bd.getLoaiBienDong());

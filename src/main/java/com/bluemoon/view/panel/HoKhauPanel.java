@@ -8,6 +8,7 @@ import com.bluemoon.service.HoKhauService;
 import com.bluemoon.service.ThuPhiService;
 import com.bluemoon.util.CurrencyUtil;
 import com.bluemoon.view.UiUtil;
+import com.bluemoon.view.dialog.CanHoDialog;
 import com.bluemoon.view.dialog.HoKhauDialog;
 import com.bluemoon.view.table.CongNoTableModel;
 import com.bluemoon.view.table.HoKhauTableModel;
@@ -71,8 +72,10 @@ public class HoKhauPanel extends JPanel {
         JButton btnSua     = UiUtil.nut("Sửa");
         JButton btnXoa     = UiUtil.nut("Xoá");
         JButton btnLamMoi  = UiUtil.nut("Làm mới");
+        JButton btnCanHo   = UiUtil.nut("Thêm căn hộ");
 
         btnThem.addActionListener(e -> themHo());
+        btnCanHo.addActionListener(e -> themCanHo());
         btnSua.addActionListener(e -> suaHo());
         btnXoa.addActionListener(e -> xoaHo());
         btnLamMoi.addActionListener(e -> {
@@ -92,6 +95,8 @@ public class HoKhauPanel extends JPanel {
         thanh.add(btnSua);
         thanh.add(btnXoa);
         thanh.add(btnLamMoi);
+        thanh.add(Box.createHorizontalStrut(16));
+        thanh.add(btnCanHo);
         return thanh;
     }
 
@@ -188,6 +193,21 @@ public class HoKhauPanel extends JPanel {
     }
 
     // ---------------------------- Thao tac -----------------------------
+
+    private void themCanHo() {
+        CanHoDialog hop = new CanHoDialog(
+                SwingUtilities.getWindowAncestor(this));
+        hop.setVisible(true);
+        if (!hop.daLuu()) {
+            return;
+        }
+        UiUtil.chayNen(this, () -> {
+            hoKhauService.themCanHo(hop.getCanHo());
+            return null;
+        }, khongDung -> UiUtil.thongBao(this,
+                "Đã thêm căn hộ " + hop.getCanHo().getSoCanHo()
+              + ". Giờ có thể thêm hộ vào căn hộ này."));
+    }
 
     private void themHo() {
         UiUtil.chayNen(this,

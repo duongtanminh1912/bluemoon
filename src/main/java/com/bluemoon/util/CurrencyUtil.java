@@ -67,6 +67,26 @@ public final class CurrencyUtil {
         }
     }
 
+    /**
+     * Doc dien tich nguoi dung go vao: "75,5" hoac "75.5" -> 75.50.
+     * Khac docTien: o day dau phay/cham la phan thap phan, khong phai ngan cach
+     * hang nghin, vi dien tich can ho khong bao gio toi 1.000 m2.
+     */
+    public static BigDecimal docDienTich(String nhapVao) {
+        if (nhapVao == null || nhapVao.isBlank()) {
+            throw new IllegalArgumentException("Chưa nhập diện tích");
+        }
+        try {
+            BigDecimal v = new BigDecimal(nhapVao.trim().replace(",", "."));
+            if (v.signum() <= 0) {
+                throw new IllegalArgumentException("Diện tích phải lớn hơn 0");
+            }
+            return v.setScale(2, java.math.RoundingMode.HALF_UP);
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Diện tích không hợp lệ: " + nhapVao);
+        }
+    }
+
     /** LocalDate -> "30/09/2026" */
     public static String ngay(LocalDate ngay) {
         return ngay == null ? "" : ngay.format(NGAY);

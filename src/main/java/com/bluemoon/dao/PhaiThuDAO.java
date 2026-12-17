@@ -56,6 +56,15 @@ public class PhaiThuDAO {
         return dsHo.size();
     }
 
+    /** Xoa moi dong phai thu cua mot khoan, de phat sinh lai khi sua don gia. */
+    public void xoaTheoKhoanThu(Connection c, int khoanThuId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "DELETE FROM phai_thu WHERE khoan_thu_id = ?")) {
+            ps.setInt(1, khoanThuId);
+            ps.executeUpdate();
+        }
+    }
+
     /**
      * Doc mot dong phai thu va khoa no den het transaction.
      *

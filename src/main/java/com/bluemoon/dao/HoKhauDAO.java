@@ -169,33 +169,113 @@ public class HoKhauDAO {
                     ngay_lap = ?, trang_thai = ?
                 WHERE id = ?
                 """;
+        // Doi can ho hoac chuyen di thi trang thai can ho cu va moi phai doi
+        // theo, trong cung transaction (BUG-06 mo rong).
+        try (Connection c = DatabaseConnection.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                Integer canHoCu = null;
+                try (PreparedStatement ps = c.prepareStatement(
+                        "SELECT can_ho_id FROM ho_khau WHERE id = ? FOR UPDATE")) {
+                    ps.setInt(1, h.getId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            canHoCu = rs.getInt(1);
+                        }
+                    }
+                }
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setString(1, h.getMaHoKhau());
+                    ps.setInt(2, h.getCanHoId());
+                    DaoUtil.setInt(ps, 3, h.getChuHoId());
+                    DaoUtil.setNgay(ps, 4, h.getNgayLap());
+                    ps.setString(5, h.getTrangThai());
+                    ps.setInt(6, h.getId());
+                    ps.executeUpdate();
+                }
+                if (canHoCu != null && canHoCu != h.getCanHoId()) {
+                    CanHoDAO.capNhatTrangThai(c, canHoCu, "TRONG");
+                }
+                CanHoDAO.capNhatTrangThai(c, h.getCanHoId(),
+                        HoKhau.DANG_O.equals(h.getTrangThai()) ? "DANG_O" : "TRONG");
+                c.commit();
+            } catch (SQLException | RuntimeException ex) {
+                c.rollback();
+                throw ex;
+            } finally {
+                c.setAutoCommit(true);
+            }
+        }
+    }
+
+    /**
+     * Xoa ho va tra can ho ve trang thai TRONG, trong mot transaction. Truoc
+     * day can ho van la DANG_O nen khong chon lai duoc khi them ho moi (BUG-06).
+     */
+    public void delete(int id) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                Integer canHoId = null;
+                try (PreparedStatement ps = c.prepareStatement(
+                        "SELECT can_ho_id FROM ho_khau WHERE id = ? FOR UPDATE")) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            canHoId = rs.getInt(1);
+                        }
+                    }
+                }
+                try (PreparedStatement ps =
+                             c.prepareStatement("DELETE FROM ho_khau WHERE id = ?")) {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+                if (canHoId != null) {
+                    CanHoDAO.capNhatTrangThai(c, canHoId, "TRONG");
+                }
+                c.commit();
+            } catch (SQLException | RuntimeException ex) {
+                c.rollback();
+                throw ex;
+            } finally {
+                c.setAutoCommit(true);
+            }
+        }
+    }
+
+    /**
+     * Nguoi nay da la chu ho cua mot ho khac (khac boQuaHoId) chua.
+     * Mot nguoi chi duoc lam chu mot ho (BUG-10).
+     */
+    public boolean laChuHoNoiKhac(int nhanKhauId, int boQuaHoId) throws SQLException {
+        String sql = "SELECT 1 FROM ho_khau WHERE chu_ho_id = ? AND id <> ?";
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, h.getMaHoKhau());
-            ps.setInt(2, h.getCanHoId());
-            DaoUtil.setInt(ps, 3, h.getChuHoId());
-            DaoUtil.setNgay(ps, 4, h.getNgayLap());
-            ps.setString(5, h.getTrangThai());
-            ps.setInt(6, h.getId());
-            ps.executeUpdate();
+            ps.setInt(1, nhanKhauId);
+            ps.setInt(2, boQuaHoId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
-    public void delete(int id) throws SQLException {
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps =
-                     c.prepareStatement("DELETE FROM ho_khau WHERE id = ?")) {
-            ps.setInt(1, id);
-            ps.executeUpdate();
-        }
-    }
-
-    /** Ho da phat sinh giao dich thu tien hay chua. */
+    /**
+     * Ho da co phieu thu hoac nghia vu phai thu nao chua.
+     *
+     * Phai dem ca phai_thu: khoa ngoai phai_thu.ho_khau_id khong co ON DELETE,
+     * nen ho da duoc phat sinh khoan thu (du chua nop dong nao) ma xoa thi
+     * MySQL bao loi rang buoc thay vi thong bao de hieu.
+     */
     public boolean coGiaoDich(int hoKhauId) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM phieu_thu WHERE ho_khau_id = ?";
+        String sql = """
+                SELECT (SELECT COUNT(*) FROM phieu_thu WHERE ho_khau_id = ?)
+                     + (SELECT COUNT(*) FROM phai_thu  WHERE ho_khau_id = ?)
+                """;
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, hoKhauId);
+            ps.setInt(2, hoKhauId);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1) > 0;

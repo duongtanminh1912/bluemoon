@@ -1,0 +1,301 @@
+=== KIEM THU TICH HOP BLUEMOON (MySQL that) ===
+CSDL: jdbc:mysql://localhost:3307/bluemoon?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh
+
+--- AUTH - Dang nhap, doi mat khau ---
+  [DAT ] IT-AUTH-01 dang nhap admin/admin123 thanh cong
+  [DAT ] IT-AUTH-01 vai tro la TRUONG_BAN
+  [DAT ] IT-AUTH-02 sai mat khau bi tu choi, thong bao gop chung
+  [DAT ] IT-AUTH-03 ten dang nhap khong ton tai -> cung thong bao gop chung
+  [DAT ] IT-AUTH-04 de trong ten dang nhap
+  [DAT ] IT-AUTH-05 de trong mat khau
+  [DAT ] IT-AUTH-05 sau cac lan that bai chua co phien dang nhap
+  [DAT ] IT-AUTH-06 dang nhap co khoang trang dau/cuoi ten van duoc
+  [DAT ] IT-AUTH-07 tai khoan bi khoa khong dang nhap duoc
+  [DAT ] IT-AUTH-08 doi mat khau khi chua dang nhap bi chan
+  [DAT ] IT-AUTH-09 mat khau cu sai
+  [DAT ] IT-AUTH-10 mat khau moi < 8 ky tu
+  [DAT ] IT-AUTH-11 nhap lai khong khop
+  [DAT ] IT-AUTH-12 mat khau moi trung mat khau cu
+  [DAT ] IT-AUTH-13 doi mat khau hop le
+  [DAT ] IT-AUTH-13 mat khau cu khong con dung
+  [DAT ] IT-AUTH-13 dang nhap bang mat khau moi
+  [DAT ] IT-AUTH-14 mat khau luu dang bam PBKDF2, khong phai chu thuong
+
+--- TK - Quan ly tai khoan ---
+  [DAT ] IT-TK-01 dang ky tai khoan moi
+  [DAT ] IT-TK-01 co 3 tai khoan
+  [DAT ] IT-TK-02 trung ten dang nhap
+  [DAT ] IT-TK-03 ten dang nhap < 3 ky tu
+  [DAT ] IT-TK-04 email sai dinh dang
+  [DAT ] IT-TK-05 so dien thoai sai
+  [DAT ] IT-TK-06 tai khoan moi dang nhap duoc
+  [DAT ] IT-TK-07 khong khoa duoc Truong ban duy nhat
+  [DAT ] IT-TK-08 khong ha cap duoc Truong ban duy nhat
+  [DAT ] IT-TK-09 Truong ban khoa tai khoan ke toan
+  [DAT ] IT-TK-09 tai khoan vua khoa khong dang nhap duoc
+  [DAT ] IT-TK-10 Ke toan khong duoc dat lai mat khau
+  [TRUOT] IT-TK-12 Ke toan goi dangKy (tao Truong ban) o tang service bi chan -- khong nem ngoai le nao
+  [TRUOT] IT-TK-13 Ke toan goi capNhat tu nang vai tro len Truong ban bi chan -- khong nem ngoai le nao
+  [DAT ] IT-TK-11 Truong ban dat lai mat khau
+  [DAT ] IT-TK-11 dang nhap bang mat khau vua dat lai
+
+--- HK - Ho khau ---
+  [DAT ] IT-HK-01 du lieu mau co 9 ho
+  [DAT ] IT-HK-02 tim theo so can ho '1201'
+  [DAT ] IT-HK-02 tim theo ten chu ho 'Trịnh'
+  [DAT ] IT-HK-02 tim theo ma ho 'HK00'
+  [DAT ] IT-HK-03 thieu ma ho
+  [DAT ] IT-HK-04 chua chon can ho
+  [DAT ] IT-HK-05 ngay lap o tuong lai
+  [DAT ] IT-HK-06 trung ma ho
+  [DAT ] IT-HK-07 them ho hop le vao can ho trong
+  [DAT ] IT-HK-07 ho moi co id
+  [DAT ] IT-HK-07 can ho 1802 chuyen sang DANG_O
+  [DAT ] IT-HK-07 khong con can ho trong
+  [DAT ] IT-HK-08 sua thanh ma da ton tai
+  [DAT ] IT-HK-09 sua ma ho hop le
+  [DAT ] IT-HK-09 ma ho da luu
+  [DAT ] IT-HK-10 xoa ho da co lich su nop tien bi chan
+  [DAT ] IT-HK-11 xoa ho con nhan khau (chua co giao dich) bi chan
+  [DAT ] IT-HK-12 xoa ho moi (khong nhan khau, khong cong no)
+  [DAT ] IT-HK-12 ho da bi xoa
+  [TRUOT] IT-HK-12 can ho 1802 tro ve TRONG sau khi xoa ho -- mong doi [TRONG] nhung nhan duoc [DANG_O]
+  [DAT ] IT-HK-14 them can ho tang 31 bi chan
+  [DAT ] IT-HK-14 them can ho dien tich 0 bi chan
+  [DAT ] IT-HK-15 them can ho trung so (0601) -> loi nghiep vu, khong loi SQL
+  [DAT ] IT-HK-16 them can ho hop le
+  [DAT ] IT-HK-16 can ho moi o trang thai TRONG, xuat hien trong danh sach can ho trong
+  [DAT ] IT-HK-13 xoa ho chua nop tien nhung da co dong phai thu -> loi nghiep vu ro rang (khong lo loi SQL khoa ngoai)
+  [DAT ] IT-HK-13 ho van con trong CSDL
+  [TRUOT] IT-HK-17 gan nguoi dang la chu ho HK001 lam chu ho HK002 bi chan -- khong nem ngoai le nao
+
+--- NK - Nhan khau ---
+  [DAT ] IT-NK-01 du lieu mau co 15 nhan khau
+  [DAT ] IT-NK-02 tim theo CCCD
+  [DAT ] IT-NK-03 nhan khau cua HK002
+  [DAT ] IT-NK-04 thieu ho ten
+  [DAT ] IT-NK-05 CCCD 11 so
+  [DAT ] IT-NK-05 CCCD co chu
+  [DAT ] IT-NK-06 CCCD trung
+  [DAT ] IT-NK-07 ngay sinh tuong lai
+  [DAT ] IT-NK-08 them nhan khau hop le
+  [DAT ] IT-NK-08 HK007 co 2 nhan khau
+  [DAT ] IT-NK-08 ho ten tieng Viet luu dung
+  [DAT ] IT-NK-09 tre em khong CCCD (null)
+  [DAT ] IT-NK-09 tre em khong CCCD (chuoi rong tu form)
+  [DAT ] IT-NK-09 nguoi thu hai cung CCCD rong (luu NULL, khong trung UNIQUE)
+  [DAT ] IT-NK-10 sua nhan khau giu nguyen CCCD cua chinh minh
+  [DAT ] IT-NK-11 sua CCCD thanh CCCD nguoi khac
+  [DAT ] IT-NK-12 xoa chu ho bi chan
+  [DAT ] IT-NK-13 xoa nhan khau khong phai chu ho
+  [DAT ] IT-NK-13 da xoa khoi CSDL
+
+--- BD - Bien dong nhan khau ---
+  [DAT ] IT-BD-01 du lieu mau co 3 bien dong
+  [DAT ] IT-BD-02 thieu ngay bien dong
+  [DAT ] IT-BD-03 ngay bien dong tuong lai
+  [DAT ] IT-BD-03 bien dong khong hop le khong duoc luu
+  [DAT ] IT-BD-04 CHUYEN_DI -> DA_CHUYEN_DI
+  [DAT ] IT-BD-04 so nhan khau HK002 giam con 2
+  [DAT ] IT-BD-05 TU -> DA_MAT
+  [DAT ] IT-BD-06 CHUYEN_DEN -> THUONG_TRU
+  [DAT ] IT-BD-07 TACH_HO giu THUONG_TRU
+  [DAT ] IT-BD-08 lich su bien dong cua nhan khau 3
+  [DAT ] IT-BD-08 tong so bien dong
+  [TRUOT] IT-BD-09 TACH_HO sang HK005: nhan_khau.ho_khau_id doi thanh 5 -- mong doi [5] nhung nhan duoc [2]
+  [TRUOT] IT-BD-10 bien dong tro toi ho khong ton tai (ho_khau_moi_id = 99999) bi chan -- khong nem ngoai le nao
+
+--- TTV - Tam tru, tam vang ---
+  [DAT ] IT-TTV-01 du lieu mau co 2 tam tru
+  [DAT ] IT-TTV-01 du lieu mau co 1 tam vang
+  [DAT ] IT-TTV-02 them tam tru hop le
+  [DAT ] IT-TTV-02 danh sach tam tru tang len 3
+  [DAT ] IT-TTV-03 den ngay truoc tu ngay
+  [DAT ] IT-TTV-04 tam tru thieu ho ten
+  [DAT ] IT-TTV-05 xoa tam tru
+  [DAT ] IT-TTV-05 con 2 tam tru
+  [DAT ] IT-TTV-06 dang ky tam vang
+  [DAT ] IT-TTV-06 trang thai nhan khau -> TAM_VANG
+  [DAT ] IT-TTV-06 nhan khau tam vang van tinh vao so nhan khau cua ho
+  [DAT ] IT-TTV-07 tam vang chua chon nhan khau
+  [DAT ] IT-TTV-08 tam vang khoang ngay sai
+  [DAT ] IT-TTV-08 nhan khau 5 khong bi doi trang thai
+  [DAT ] IT-TTV-09 xoa tam vang
+  [DAT ] IT-TTV-09 con 1 tam vang
+  [DAT ] IT-TTV-10 xoa tam vang (nguoi khong con ban ghi tam vang nao) -> trang thai tro ve THUONG_TRU
+
+--- KT - Tao khoan thu va phat sinh phai thu ---
+  [DAT ] IT-KT-01 THEO_DIEN_TICH sinh 9 dong (9 ho dang o)
+  [DAT ] IT-KT-01 so dong phai_thu trong CSDL
+  [DAT ] IT-KT-01 can ho 1203 (68,33 m2) = 683.300
+  [DAT ] IT-KT-01 penthouse 3001 (180 m2) = 1.800.000
+  [DAT ] IT-KT-01 tong du kien = 806,33 x 10.000
+  [DAT ] IT-KT-01 tong trong CSDL khop tong du kien
+  [DAT ] IT-KT-01 moi dong o trang thai CHUA_NOP
+  [DAT ] IT-KT-02 lam tron ve dong (68,33 x 1.234,5 = 84.353,385 -> 84.353)
+  [DAT ] IT-KT-03 SO_TIEN_CO_DINH sinh 9 dong
+  [DAT ] IT-KT-03 moi ho 50.000
+  [DAT ] IT-KT-03 tong 450.000
+  [DAT ] IT-KT-04 THEO_SO_LUONG xe may: HK002 (2 xe) = 140.000
+  [DAT ] IT-KT-04 HK003 (1 xe) = 70.000
+  [DAT ] IT-KT-05 xe da ngung (ngay_ngung) khong duoc tinh: HK001 = 0
+  [DAT ] IT-KT-04 tong du kien xe may = 5 xe x 70.000
+  [DAT ] IT-KT-06 THEO_SO_LUONG o to: tong = 2 xe x 1.200.000
+  [DAT ] IT-KT-06 HK009 co 1 o to = 1.200.000
+  [TRUOT] IT-KT-07 ho khong co xe (phai nop 0 d) khong bi liet ke la 'chua nop' -- mong doi [0] nhung nhan duoc [5]
+  [DAT ] IT-KT-08 khoan tu nguyen khong sinh dong phai_thu
+  [DAT ] IT-KT-08 CSDL: 0 dong phai_thu
+  [DAT ] IT-KT-09 trung ten + ky bi chan
+  [DAT ] IT-KT-09 khong chen them khoan thu nao
+  [DAT ] IT-KT-10 cung ten nhung khac ky duoc phep
+  [DAT ] IT-KT-11 khoan bat buoc don gia 0
+  [DAT ] IT-KT-12 han nop truoc ngay bat dau
+  [DAT ] IT-KT-13 theo so luong chua chon loai xe
+  [DAT ] IT-KT-14 ho DA_CHUYEN_DI khong bi phat sinh (8 dong)
+  [DAT ] IT-KT-14 demHoPhatSinh
+  [DAT ] IT-KT-15 sua khoan thu da co phieu thu bi chan
+  [DAT ] IT-KT-16 xoa khoan thu da co phieu thu bi chan
+  [DAT ] IT-KT-17 sua don gia khoan chua co phieu thu
+  [TRUOT] IT-KT-18 sau khi sua don gia, so phai nop cua cac ho cap nhat theo (60.000) -- mong doi [60000] nhung nhan duoc [50000.00]
+  [DAT ] IT-KT-19 xoa khoan thu chua co phieu thu
+  [DAT ] IT-KT-19 phai_thu cua khoan bi xoa theo (ON DELETE CASCADE)
+  [DAT ] IT-KT-20 danh sach ky co 2026-12
+
+--- TP - Ghi nhan nop tien, dong gop, huy phieu ---
+  [DAT ] IT-TP-01 so tien 0 bi chan
+  [DAT ] IT-TP-01 so tien am bi chan
+  [DAT ] IT-TP-02 ngay nop tuong lai bi chan
+  [DAT ] IT-TP-03 phai thu khong ton tai
+  [DAT ] IT-TP-04 ma phieu dau tien trong thang
+  [DAT ] IT-TP-04 nop mot phan -> NOP_MOT_PHAN
+  [DAT ] IT-TP-04 so da nop = 100.000
+  [DAT ] IT-TP-04 nguoi thu la ke toan dang dang nhap (id 2)
+  [DAT ] IT-TP-05 nop vuot so con no bi chan
+  [DAT ] IT-TP-05 khong sinh phieu khi bi chan
+  [DAT ] IT-TP-05 so da nop khong doi
+  [DAT ] IT-TP-06 ma phieu tang dan
+  [DAT ] IT-TP-06 nop du -> DA_NOP_DU
+  [DAT ] IT-TP-06 so da nop = 382.500
+  [DAT ] IT-TP-07 nop tiep khi da du bi chan
+  [DAT ] IT-TP-08 ma phieu theo thang cua ngay nop
+  [DAT ] IT-TP-09 cong no con lai cua HK001 chi con Phi quan ly
+  [DAT ] IT-TP-09 lich su nop cua HK001 (1 phieu thang 8 + 2 phieu moi)
+  [DAT ] IT-TP-10 huy phieu khong nhap ly do
+  [DAT ] IT-TP-11 huy phieu hop le
+  [DAT ] IT-TP-11 phieu danh dau da_huy = 1
+  [DAT ] IT-TP-11 ghi chu luu ly do huy
+  [DAT ] IT-TP-11 so da nop tru lai con 100.000
+  [DAT ] IT-TP-11 trang thai tinh lai -> NOP_MOT_PHAN
+  [DAT ] IT-TP-12 huy lai phieu da huy bi chan
+  [DAT ] IT-TP-13 huy phieu khong ton tai
+  [DAT ] IT-TP-14 huy het phieu -> CHUA_NOP
+  [DAT ] IT-TP-14 so da nop = 0
+  [DAT ] IT-TP-15 ghi nhan dong gop tu nguyen
+  [DAT ] IT-TP-15 phieu dong gop khong gan phai_thu
+  [DAT ] IT-TP-16 dong gop so tien 0
+  [DAT ] IT-TP-17 huy phieu dong gop tu nguyen
+  [DAT ] IT-TP-18 so quy thang hien tai (3 phieu tao trong thang, ke ca da huy)
+  [DAT ] IT-TP-19 ghi nhan nop khi chua dang nhap bi chan
+
+--- TP - Thu phi dong thoi (2 luong) ---
+  [DAT ] IT-TP-20 hai lan nop dong thoi cung mot khoan deu thanh cong: [PT202612-0002, PT202612-0001]
+  [DAT ] IT-TP-20 so da nop cong du 200.000 (khong mat cap nhat)
+  [DAT ] IT-TP-20 hai ma phieu khac nhau
+  [DAT ] IT-TP-21 nop dong thoi vuot tong no: dung 1 lan thanh cong, 1 lan bi chan 'vượt quá': [java.lang.IllegalArgumentException: Số tiền vượt quá số còn nợ (176.000 đ), PT202612-0003]
+  [DAT ] IT-TP-21 so da nop = 300.000, khong vuot so phai nop
+  [TRUOT] IT-TP-22 thu tien dong thoi cho 2 ho khac nhau (5 vong x 2 luong) khong loi [SQLIntegrityConstraintViolationException: Duplicate entry 'PT202612-0008' for key 'phieu_thu.ma_phieu'] -- mong doi [0] nhung nhan duoc [5]
+  [DAT ] IT-TP-22 khong co ma phieu trung
+  [TRUOT] IT-TP-23 hai may cung huy mot phieu: chi 1 lan thanh cong: [OK, OK] -- mong doi dung nhung nhan duoc sai
+  [TRUOT] IT-TP-23 so da nop chi bi tru mot lan (250.000 - 50.000 = 200.000) -- mong doi [200000] nhung nhan duoc [150000.00]
+
+--- TKE - Thong ke ---
+  [DAT ] IT-TKE-01 tong phai thu ky 2026-09
+  [DAT ] IT-TKE-01 tong da thu ky 2026-09
+  [DAT ] IT-TKE-01 tong con no ky 2026-09
+  [DAT ] IT-TKE-01 ty le hoan thanh 35,4%
+  [DAT ] IT-TKE-02 phai thu - da thu = con no
+  [DAT ] IT-TKE-03 ky 2026-09 co 3 khoan (ke ca tu nguyen)
+  [DAT ] IT-TKE-04 (du lieu mau) tong phai thu bang chi tiet = tong quan
+  [DAT ] IT-TKE-04 (du lieu mau) tong da thu (phieu chua huy) = tong so_tien_da_nop
+  [DAT ] IT-TKE-04 (du lieu mau) so_tien_da_nop khop tong phieu thu chua huy theo tung dong phai_thu
+  [DAT ] IT-TKE-05 ky trong: tong = 0
+  [DAT ] IT-TKE-05 ky trong: ty le = 0 (khong chia cho 0)
+  [DAT ] IT-TKE-06 1 khoan tu nguyen
+  [DAT ] IT-TKE-06 4 ho dong gop
+  [DAT ] IT-TKE-06 tong 3.000.000
+  [DAT ] IT-TKE-06 muc trung binh 750.000
+  [DAT ] IT-TKE-07 ty le tham gia
+  [DAT ] IT-TKE-08 thu thang 08
+  [DAT ] IT-TKE-08 thu thang 09 (bat buoc + tu nguyen)
+  [DAT ] IT-TKE-09 phi dich vu thang 9: 6 ho chua nop du
+  [DAT ] IT-TKE-10 sau nop/huy: tong da thu = 4.426.250 + 382.500 + 278.000
+  [DAT ] IT-TKE-10 tong phai thu khong doi
+  [DAT ] IT-TKE-11 (sau nop/huy) tong phai thu bang chi tiet = tong quan
+  [DAT ] IT-TKE-11 (sau nop/huy) tong da thu (phieu chua huy) = tong so_tien_da_nop
+  [DAT ] IT-TKE-11 (sau nop/huy) so_tien_da_nop khop tong phieu thu chua huy theo tung dong phai_thu
+  [DAT ] IT-TKE-12 hoChuaNop giam con 4 (HK001, HK004 da du)
+  [DAT ] IT-TKE-13 xuat CSV co dong TONG CONG va tieng Viet
+
+--- PT - Phuong tien ---
+  [DAT ] IT-PT-01 du lieu mau co 7 xe
+  [DAT ] IT-PT-01 tim theo bien so '30G'
+  [DAT ] IT-PT-02 them xe hop le (bien so nhap thuong, co dau cach)
+  [DAT ] IT-PT-02 bien so duoc chuan hoa
+  [DAT ] IT-PT-03 trung bien so (khac hoa/thuong, co dau cach) bi chan
+  [DAT ] IT-PT-04 bien so sai dang
+  [DAT ] IT-PT-05 chua chon ho
+  [DAT ] IT-PT-06 ngay dang ky tuong lai
+  [DAT ] IT-PT-06 cac lan bi chan khong luu xe nao
+  [DAT ] IT-PT-07 cap nhat xe (doi loai, bien so)
+  [DAT ] IT-PT-07 loai xe da luu
+  [DAT ] IT-PT-08 cap nhat thanh bien so cua xe khac bi chan
+  [DAT ] IT-PT-09 truoc khi ngung: HK002 dem duoc 2 xe may
+  [DAT ] IT-PT-10 ngay ngung truoc ngay dang ky bi chan
+  [DAT ] IT-PT-11 ngung gui xe
+  [DAT ] IT-PT-11 ngay_ngung da luu
+  [DAT ] IT-PT-12 sau khi ngung: findDangO(XE_MAY) dem HK002 con 1 xe
+  [DAT ] IT-PT-13 ngung gui xe da ngung bi chan
+  [DAT ] IT-PT-14 khoan thu gui xe may sau khi ngung: HK002 = 1 x 70.000
+  [DAT ] IT-PT-14 tong du kien = 4 xe may dang gui x 70.000
+  [DAT ] IT-PT-15 xoa xe
+  [DAT ] IT-PT-15 xe da bi xoa
+
+--- HD - Hoa don dien, nuoc, internet ---
+  [DAT ] IT-HD-01 du lieu mau co 16 hoa don
+  [DAT ] IT-HD-01 ky 2026-10 co 9 hoa don
+  [DAT ] IT-HD-02 danh sach ky (moi nhat truoc)
+  [DAT ] IT-HD-03 tong dien 2026-10
+  [DAT ] IT-HD-03 tong nuoc 2026-10
+  [DAT ] IT-HD-03 tong internet 2026-10
+  [DAT ] IT-HD-03 tong dien 2026-11
+  [DAT ] IT-HD-03 tong nuoc 2026-11
+  [DAT ] IT-HD-03 tong internet 2026-11
+  [DAT ] IT-HD-04 ky chua co hoa don: du 3 loai, moi loai 0
+  [DAT ] IT-HD-05 them hoa don hop le
+  [DAT ] IT-HD-05 ky duoc cat khoang trang
+  [DAT ] IT-HD-05 danh sach ky co 2026-12 dung dau
+  [DAT ] IT-HD-06 trung (ho, loai, ky) bi chan
+  [DAT ] IT-HD-07 cung ho, cung ky, khac loai duoc phep
+  [DAT ] IT-HD-08 ky sai dinh dang
+  [DAT ] IT-HD-09 so tien 0
+  [DAT ] IT-HD-10 ngay thong bao tuong lai
+  [DAT ] IT-HD-11 cap nhat so tien
+  [DAT ] IT-HD-11 so tien da luu
+  [DAT ] IT-HD-12 cap nhat thanh (ho, loai, ky) da co bi chan
+  [DAT ] IT-HD-13 tong dien 2026-12 = 480.000
+  [DAT ] IT-HD-14 xoa hoa don
+  [DAT ] IT-HD-14 con 17 hoa don
+
+=== KET QUA: 250 dat, 11 truot ===
+Cac ca truot:
+  - IT-TK-12 Ke toan goi dangKy (tao Truong ban) o tang service bi chan -- khong nem ngoai le nao
+  - IT-TK-13 Ke toan goi capNhat tu nang vai tro len Truong ban bi chan -- khong nem ngoai le nao
+  - IT-HK-12 can ho 1802 tro ve TRONG sau khi xoa ho -- mong doi [TRONG] nhung nhan duoc [DANG_O]
+  - IT-HK-17 gan nguoi dang la chu ho HK001 lam chu ho HK002 bi chan -- khong nem ngoai le nao
+  - IT-BD-09 TACH_HO sang HK005: nhan_khau.ho_khau_id doi thanh 5 -- mong doi [5] nhung nhan duoc [2]
+  - IT-BD-10 bien dong tro toi ho khong ton tai (ho_khau_moi_id = 99999) bi chan -- khong nem ngoai le nao
+  - IT-KT-07 ho khong co xe (phai nop 0 d) khong bi liet ke la 'chua nop' -- mong doi [0] nhung nhan duoc [5]
+  - IT-KT-18 sau khi sua don gia, so phai nop cua cac ho cap nhat theo (60.000) -- mong doi [60000] nhung nhan duoc [50000.00]
+  - IT-TP-22 thu tien dong thoi cho 2 ho khac nhau (5 vong x 2 luong) khong loi [SQLIntegrityConstraintViolationException: Duplicate entry 'PT202612-0008' for key 'phieu_thu.ma_phieu'] -- mong doi [0] nhung nhan duoc [5]
+  - IT-TP-23 hai may cung huy mot phieu: chi 1 lan thanh cong: [OK, OK] -- mong doi dung nhung nhan duoc sai
+  - IT-TP-23 so da nop chi bi tru mot lan (250.000 - 50.000 = 200.000) -- mong doi [200000] nhung nhan duoc [150000.00]

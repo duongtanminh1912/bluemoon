@@ -90,4 +90,29 @@ public final class DatabaseConnection {
     public static String getUrl() {
         return url;
     }
+
+    /** Mot viec chay trong transaction, nhan ket noi dung chung. */
+    @FunctionalInterface
+    public interface ViecGiaoDich {
+        void chay(Connection c) throws SQLException;
+    }
+
+    /**
+     * Chay mot nhom lenh trong MOT transaction: tat ca thanh cong thi commit,
+     * co loi o bat ky buoc nao thi rollback toan bo.
+     */
+    public static void giaoDich(ViecGiaoDich viec) throws SQLException {
+        try (Connection c = getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                viec.chay(c);
+                c.commit();
+            } catch (SQLException | RuntimeException ex) {
+                c.rollback();
+                throw ex;
+            } finally {
+                c.setAutoCommit(true);
+            }
+        }
+    }
 }

@@ -70,10 +70,12 @@ CREATE TABLE nhan_khau (
       REFERENCES ho_khau(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- Chu ho tro nguoc ve nhan_khau, nen phai them khoa ngoai sau
+-- Chu ho tro nguoc ve nhan_khau, nen phai them khoa ngoai sau.
+-- UNIQUE: mot nguoi chi lam chu mot ho (NULL thi khong tinh trung).
 ALTER TABLE ho_khau
   ADD CONSTRAINT fk_hokhau_chuho
-  FOREIGN KEY (chu_ho_id) REFERENCES nhan_khau(id);
+  FOREIGN KEY (chu_ho_id) REFERENCES nhan_khau(id),
+  ADD CONSTRAINT uq_hokhau_chuho UNIQUE (chu_ho_id);
 
 -- ---------------------------------------------------------------------
 -- 5. Bien dong nhan khau: chuyen den, chuyen di, sinh, tu, tach ho
@@ -87,7 +89,11 @@ CREATE TABLE bien_dong_nhan_khau (
   ho_khau_moi_id  INT NULL,
   ghi_chu         VARCHAR(255),
   CONSTRAINT fk_biendong_nhankhau FOREIGN KEY (nhan_khau_id)
-      REFERENCES nhan_khau(id) ON DELETE CASCADE
+      REFERENCES nhan_khau(id) ON DELETE CASCADE,
+  CONSTRAINT fk_biendong_hokhau_cu  FOREIGN KEY (ho_khau_cu_id)
+      REFERENCES ho_khau(id) ON DELETE SET NULL,
+  CONSTRAINT fk_biendong_hokhau_moi FOREIGN KEY (ho_khau_moi_id)
+      REFERENCES ho_khau(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -189,6 +195,9 @@ CREATE TABLE phieu_thu (
   nguoi_thu_id  INT NOT NULL,
   ghi_chu       VARCHAR(255),
   da_huy        TINYINT(1) NOT NULL DEFAULT 0,
+  ly_do_huy     VARCHAR(255) NULL,
+  ngay_huy      DATETIME NULL,
+  nguoi_huy_id  INT NULL,
   ngay_tao      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_phieuthu_phaithu  FOREIGN KEY (phai_thu_id)
       REFERENCES phai_thu(id),
@@ -197,6 +206,8 @@ CREATE TABLE phieu_thu (
   CONSTRAINT fk_phieuthu_hokhau   FOREIGN KEY (ho_khau_id)
       REFERENCES ho_khau(id),
   CONSTRAINT fk_phieuthu_taikhoan FOREIGN KEY (nguoi_thu_id)
+      REFERENCES tai_khoan(id),
+  CONSTRAINT fk_phieuthu_nguoihuy FOREIGN KEY (nguoi_huy_id)
       REFERENCES tai_khoan(id),
   CONSTRAINT chk_so_tien CHECK (so_tien > 0)
 ) ENGINE=InnoDB;
