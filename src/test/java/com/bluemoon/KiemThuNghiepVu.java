@@ -1,9 +1,13 @@
 package com.bluemoon;
 
 import com.bluemoon.model.HoKhau;
+import com.bluemoon.model.HoaDonDichVu;
 import com.bluemoon.model.KhoanThu;
 import com.bluemoon.model.PhaiThu;
+import com.bluemoon.model.PhuongTien;
+import com.bluemoon.model.TamTru;
 import com.bluemoon.model.ThongKeRow;
+import com.bluemoon.service.DichVuService;
 import com.bluemoon.service.KhoanThuService;
 import com.bluemoon.util.CsvExporter;
 import com.bluemoon.util.CurrencyUtil;
@@ -44,6 +48,10 @@ public class KiemThuNghiepVu {
         kiemThuTyLeHoanThanh();
         kiemThuDocSoThanhChu();
         kiemThuXuatCsv();
+        kiemThuPhuongTien();
+        kiemThuHoaDonDichVu();
+        kiemThuTamTru();
+        kiemThuDocDienTich();
 
         System.out.println("\n=== KET QUA: " + soDat + " dat, " + soTruot + " truot ===");
         if (soTruot > 0) {
@@ -400,6 +408,175 @@ public class KiemThuNghiepVu {
         kt.setNgayBatDau(LocalDate.of(2026, 9, 1));
         kt.setHanNop(LocalDate.of(2026, 9, 20));
         return kt;
+    }
+
+    // ------------------------------------------------------------------
+    //  9. Phuong tien (v2.0) - bien so va ngay dang ky
+    // ------------------------------------------------------------------
+    private static void kiemThuPhuongTien() {
+        nhom("Kiem tra phuong tien");
+
+        LocalDate homNay = LocalDate.of(2026, 12, 17);
+
+        dung("Bien so xe may 29A1-12345 hop le", DichVuService.hopLeBienSo("29A1-12345"));
+        dung("Bien so o to 30G-888.88 hop le", DichVuService.hopLeBienSo("30G-888.88"));
+        dung("Bien so cu 4 so 30LD-1234 hop le", DichVuService.hopLeBienSo("30LD-1234"));
+        sai("Bien so thieu gach noi bi tu choi", DichVuService.hopLeBienSo("29A112345"));
+        sai("Bien so chu thuong chua chuan hoa bi tu choi",
+                DichVuService.hopLeBienSo("29a1-12345"));
+        sai("Bien so rong bi tu choi", DichVuService.hopLeBienSo(""));
+        bang("Chuan hoa: bo khoang trang va viet hoa",
+                "29A1-12345", DichVuService.chuanHoaBienSo(" 29a1 - 12345 "));
+        bang("Chuan hoa null ra chuoi rong", "", DichVuService.chuanHoaBienSo(null));
+
+        PhuongTien pt = taoXe();
+        pt.setBienSo("29a1 - 12345");
+        khongNemLoi("Xe hop le duoc chap nhan",
+                () -> DichVuService.kiemTraPhuongTien(pt, homNay));
+        bang("... va bien so duoc luu o dang chuan", "29A1-12345", pt.getBienSo());
+
+        nemLoi("Chua chon ho thi bi tu choi", () -> {
+            PhuongTien x = taoXe();
+            x.setHoKhauId(0);
+            DichVuService.kiemTraPhuongTien(x, homNay);
+        });
+        nemLoi("Bien so sai dang bi tu choi", () -> {
+            PhuongTien x = taoXe();
+            x.setBienSo("ABC");
+            DichVuService.kiemTraPhuongTien(x, homNay);
+        });
+        nemLoi("Loai xe la thi bi tu choi", () -> {
+            PhuongTien x = taoXe();
+            x.setLoaiXe("XE_DAP");
+            DichVuService.kiemTraPhuongTien(x, homNay);
+        });
+        nemLoi("Ngay dang ky o tuong lai bi tu choi", () -> {
+            PhuongTien x = taoXe();
+            x.setNgayDangKy(homNay.plusDays(1));
+            DichVuService.kiemTraPhuongTien(x, homNay);
+        });
+        nemLoi("Ngay ngung truoc ngay dang ky bi tu choi", () -> {
+            PhuongTien x = taoXe();
+            x.setNgayNgung(x.getNgayDangKy().minusDays(1));
+            DichVuService.kiemTraPhuongTien(x, homNay);
+        });
+        khongNemLoi("Ngay ngung bang ngay dang ky duoc chap nhan", () -> {
+            PhuongTien x = taoXe();
+            x.setNgayNgung(x.getNgayDangKy());
+            DichVuService.kiemTraPhuongTien(x, homNay);
+        });
+
+        PhuongTien dangGui = taoXe();
+        dung("Xe chua co ngay ngung la dang gui", dangGui.dangGui());
+        dangGui.setNgayNgung(homNay);
+        sai("Xe co ngay ngung khong con dang gui", dangGui.dangGui());
+        bang("Ten loai xe O_TO", "Ô tô", PhuongTien.tenLoaiXe(PhuongTien.O_TO));
+    }
+
+    // ------------------------------------------------------------------
+    //  10. Hoa don dien, nuoc, internet (v2.0)
+    // ------------------------------------------------------------------
+    private static void kiemThuHoaDonDichVu() {
+        nhom("Kiem tra hoa don dich vu");
+
+        LocalDate homNay = LocalDate.of(2026, 12, 17);
+
+        dung("Ky 2026-09 hop le", DichVuService.hopLeKy("2026-09"));
+        sai("Ky thang 13 bi tu choi", DichVuService.hopLeKy("2026-13"));
+        sai("Ky thang 00 bi tu choi", DichVuService.hopLeKy("2026-00"));
+        sai("Ky dang 09/2026 bi tu choi", DichVuService.hopLeKy("09/2026"));
+        sai("Ky null bi tu choi", DichVuService.hopLeKy(null));
+
+        HoaDonDichVu hd = taoHoaDon();
+        hd.setKy(" 2026-11 ");
+        khongNemLoi("Hoa don hop le duoc chap nhan",
+                () -> DichVuService.kiemTraHoaDon(hd, homNay));
+        bang("... va ky duoc cat khoang trang", "2026-11", hd.getKy());
+
+        nemLoi("So tien bang 0 bi tu choi", () -> {
+            HoaDonDichVu x = taoHoaDon();
+            x.setSoTien(BigDecimal.ZERO);
+            DichVuService.kiemTraHoaDon(x, homNay);
+        });
+        nemLoi("So tien am bi tu choi", () -> {
+            HoaDonDichVu x = taoHoaDon();
+            x.setSoTien(new BigDecimal("-1000"));
+            DichVuService.kiemTraHoaDon(x, homNay);
+        });
+        nemLoi("Loai hoa don la bi tu choi", () -> {
+            HoaDonDichVu x = taoHoaDon();
+            x.setLoai("GAS");
+            DichVuService.kiemTraHoaDon(x, homNay);
+        });
+        nemLoi("Ngay thong bao o tuong lai bi tu choi", () -> {
+            HoaDonDichVu x = taoHoaDon();
+            x.setNgayThongBao(homNay.plusDays(1));
+            DichVuService.kiemTraHoaDon(x, homNay);
+        });
+        nemLoi("Chua chon ho thi bi tu choi", () -> {
+            HoaDonDichVu x = taoHoaDon();
+            x.setHoKhauId(0);
+            DichVuService.kiemTraHoaDon(x, homNay);
+        });
+        bang("Ten loai NUOC", "Nước", HoaDonDichVu.tenLoai(HoaDonDichVu.NUOC));
+    }
+
+    // ------------------------------------------------------------------
+    //  12. Doc dien tich can ho
+    // ------------------------------------------------------------------
+    private static void kiemThuDocDienTich() {
+        nhom("Doc dien tich can ho");
+        bang("Dau phay thap phan 75,5", new BigDecimal("75.50"),
+                CurrencyUtil.docDienTich("75,5"));
+        bang("Dau cham thap phan 68.33", new BigDecimal("68.33"),
+                CurrencyUtil.docDienTich("68.33"));
+        bang("So nguyen 110", new BigDecimal("110"), CurrencyUtil.docDienTich(" 110 "));
+        nemLoi("Dien tich 0 bi tu choi", () -> CurrencyUtil.docDienTich("0"));
+        nemLoi("Chu cai bi tu choi", () -> CurrencyUtil.docDienTich("abc"));
+        nemLoi("De trong bi tu choi", () -> CurrencyUtil.docDienTich(""));
+    }
+
+    // ------------------------------------------------------------------
+    //  11. Tam tru - con hieu luc
+    // ------------------------------------------------------------------
+    private static void kiemThuTamTru() {
+        nhom("Hieu luc tam tru");
+
+        LocalDate homNay = LocalDate.now();
+        TamTru tt = new TamTru();
+        tt.setTuNgay(homNay.minusDays(10));
+        tt.setDenNgay(homNay.plusDays(10));
+        dung("Dang trong khoang ngay thi con hieu luc", tt.conHieuLuc());
+
+        tt.setDenNgay(homNay.minusDays(1));
+        sai("Da qua ngay ket thuc thi het hieu luc", tt.conHieuLuc());
+
+        tt.setTuNgay(homNay.plusDays(1));
+        tt.setDenNgay(homNay.plusDays(30));
+        sai("Chua toi ngay bat dau thi chua hieu luc", tt.conHieuLuc());
+
+        tt.setTuNgay(homNay);
+        tt.setDenNgay(homNay);
+        dung("Bat dau va ket thuc cung hom nay van con hieu luc", tt.conHieuLuc());
+    }
+
+    private static PhuongTien taoXe() {
+        PhuongTien pt = new PhuongTien();
+        pt.setHoKhauId(2);
+        pt.setBienSo("29A1-55555");
+        pt.setLoaiXe(PhuongTien.XE_MAY);
+        pt.setNgayDangKy(LocalDate.of(2026, 1, 15));
+        return pt;
+    }
+
+    private static HoaDonDichVu taoHoaDon() {
+        HoaDonDichVu hd = new HoaDonDichVu();
+        hd.setHoKhauId(2);
+        hd.setLoai(HoaDonDichVu.DIEN);
+        hd.setKy("2026-11");
+        hd.setSoTien(new BigDecimal("452000"));
+        hd.setNgayThongBao(LocalDate.of(2026, 12, 5));
+        return hd;
     }
 
     private static void nhom(String ten) {
