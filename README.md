@@ -21,8 +21,9 @@ mysql -u root -p < database/02_du_lieu_mau.sql
 > **Cảnh báo:** `01_schema.sql` bắt đầu bằng `DROP DATABASE IF EXISTS bluemoon`.
 > Nếu bạn đã có dữ liệu thật trong CSDL tên `bluemoon`, hãy sao lưu trước.
 
-File `02_du_lieu_mau.sql` tạo sẵn 9 hộ gia đình, 15 nhân khẩu, 4 khoản thu và
-19 phiếu thu — đủ để mọi màn hình có dữ liệu ngay khi mở, kể cả màn hình thống kê.
+File `02_du_lieu_mau.sql` tạo sẵn 9 hộ gia đình, 15 nhân khẩu, 4 khoản thu,
+19 phiếu thu, 7 phương tiện, 16 hóa đơn điện nước, 2 đăng ký tạm trú và 1 đăng ký
+tạm vắng — đủ để mọi màn hình có dữ liệu ngay khi mở, kể cả màn hình thống kê.
 
 ### Bước 2 — Sửa thông số kết nối
 
@@ -59,6 +60,7 @@ Hoặc chạy thẳng lớp `com.bluemoon.Main` từ IDE.
 ```
 bluemoon/
 ├── pom.xml                       khai báo build và thư viện
+├── docs/                         tài liệu môn học (xem mục 9)
 ├── database/
 │   ├── 01_schema.sql             tạo CSDL, 12 bảng, ràng buộc, chỉ mục
 │   └── 02_du_lieu_mau.sql        dữ liệu mẫu để demo
@@ -71,13 +73,14 @@ bluemoon/
     │   ├── service/              nghiệp vụ, kiểm tra hợp lệ, transaction
     │   ├── util/                 băm mật khẩu, định dạng tiền, xuất CSV
     │   └── view/                 giao diện Swing
-    │       ├── panel/            6 màn hình nghiệp vụ
+    │       ├── panel/            9 tab nghiệp vụ
     │       ├── dialog/           các hộp thoại nhập liệu
     │       └── table/            TableModel cho từng bảng
     ├── main/resources/
     │   └── db.properties         thông số kết nối
     └── test/java/com/bluemoon/
-        ├── KiemThuNghiepVu.java  63 ca kiểm thử, chạy không cần CSDL
+        ├── KiemThuNghiepVu.java  105 ca kiểm thử logic, chạy không cần CSDL
+        ├── KiemThuTichHop.java   kiểm thử tích hợp với MySQL thật
         └── AnhManHinh.java       công cụ chụp ảnh màn hình để làm báo cáo
 ```
 
@@ -94,6 +97,8 @@ hiện ngoài package `dao`. Đây cũng là tiêu chí giảng viên hay soi nh
 | Tạo khoản thu | `service/KhoanThuService.java` | `view/panel/KhoanThuPanel.java` |
 | Thu phí | `service/ThuPhiService.java` | `view/panel/ThuPhiPanel.java` |
 | Thống kê | `service/ThongKeService.java`, `dao/ThongKeDAO.java` | `view/panel/ThongKePanel.java` |
+| Hộ khẩu, nhân khẩu, căn hộ, tạm trú/tạm vắng | `service/HoKhauService.java` | `HoKhauPanel`, `NhanKhauPanel`, `TamTruTamVangPanel` |
+| Phương tiện, hóa đơn điện nước (v2.0) | `service/DichVuService.java` | `PhuongTienPanel`, `HoaDonDichVuPanel` |
 
 ### Ba chỗ đáng đọc kỹ nhất
 
@@ -121,7 +126,10 @@ javac -encoding UTF-8 -d target/classes $(find src -name "*.java")
 java -cp target/classes com.bluemoon.KiemThuNghiepVu
 ```
 
-Kết quả mong đợi: `=== KET QUA: 63 dat, 0 truot ===`
+Kết quả mong đợi: `=== KET QUA: 105 dat, 0 truot ===`
+
+Kiểm thử tích hợp cần MySQL đang chạy. Xem hướng dẫn ở đầu
+`src/test/java/com/bluemoon/KiemThuTichHop.java` và `docs/test/TEST_REPORT.md`.
 
 Thêm ca kiểm thử mới bằng cách gọi `bang(mô_tả, mong_đợi, thực_tế)` hoặc
 `nemLoi(mô_tả, () -> ...)` trong `KiemThuNghiepVu.java`.
@@ -183,7 +191,7 @@ thêm một bản ghi. Đây là lý do v2.0 (phí gửi xe, điện nước) đ
 
 - [ ] Đổi mật khẩu `admin` và `ketoan` khỏi giá trị mặc định (xem mục 7)
 - [ ] Xoá mật khẩu MySQL thật khỏi `db.properties`, để chuỗi rỗng
-- [ ] Chạy `KiemThuNghiepVu`, đủ 63 ca đạt
+- [ ] Chạy `KiemThuNghiepVu`, đủ 105 ca đạt; chạy `KiemThuTichHop` với MySQL
 - [ ] Thử thu tiền hai lần cho một khoản, kiểm tra trạng thái chuyển đúng
 - [ ] Thử mở màn hình thống kê ở một kỳ chưa có dữ liệu, không được văng lỗi
 - [ ] Thử tìm kiếm sau khi đã sắp xếp bảng, kiểm tra chọn đúng dòng
@@ -281,3 +289,23 @@ của chương trình không phải sửa gì, vì mọi nơi đều đi qua l�
 | Chữ có dấu thành ô vuông | Máy thiếu font. Ứng dụng đã tự chọn font thay thế trong `Main.java`; nếu vẫn lỗi, cài font Segoe UI hoặc Tahoma. |
 | Giao diện đơ khi bấm nút | Có đoạn truy vấn chạy thẳng trong sự kiện bấm nút. Bọc vào `UiUtil.chayNen(...)`. |
 | Sửa nhầm dòng sau khi sắp xếp bảng | Quên `convertRowIndexToModel`. Luôn lấy dòng qua `UiUtil.dongDangChon(bang)`. |
+
+---
+
+## 9. Tài liệu môn học (thư mục `docs/`)
+
+| File | Nội dung |
+| --- | --- |
+| `CHECKLIST.md` | Đối chiếu từng đầu mục phải nộp với file tương ứng |
+| `01_PRODUCT_VISION.md` | Tầm nhìn sản phẩm |
+| `02_PRODUCT_BACKLOG.md` | Product Backlog (PBI-01..24) |
+| `03_USER_STORIES.md` | 8 Epic, 34 User Story kèm tiêu chí chấp nhận |
+| `04_SPRINT_BACKLOG.md` | Sprint 1 và Sprint 2 |
+| `05_DESIGN_PATTERNS.md` | Mẫu thiết kế có trong mã nguồn |
+| `06_DEPLOYMENT_GUIDE.md` | Cài đặt, cấu hình, triển khai, sao lưu |
+| `07_PROTOTYPE_SCREENS.md` | 24 màn hình kèm ảnh chụp |
+| `08_VIDEO_DEMO_SCRIPT.md` | Kịch bản quay video demo |
+| `09_TRACEABILITY_MATRIX.md` | Ma trận truy vết PBI ↔ US ↔ mã nguồn ↔ kiểm thử |
+| `diagrams/` | Use case, Activity, Class, Sequence, Component, Deployment, ERD (Mermaid) |
+| `test/` | Test plan, test case, kịch bản, dữ liệu, báo cáo, bug report, hồi quy |
+| `screenshots/` | Ảnh chụp màn hình thật |
