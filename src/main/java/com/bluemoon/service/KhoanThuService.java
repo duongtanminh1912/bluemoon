@@ -61,12 +61,9 @@ public class KhoanThuService {
             // quyet muc dong, he thong khong biet truoc con so nen khong sinh dong
             // nao; tien chi xuat hien khi ho thuc su nop.
             if (kt.laBatBuoc()) {
-                List<HoKhau> dsHo = hoKhauDAO.findDangO(c, kt.getDoiTuong());
-                kiemTraDuLieuHo(kt, dsHo);
-
+                List<HoKhau> dsHo = hoCanPhatSinh(c, kt);
                 soHo = phaiThuDAO.phatSinhHangLoat(c, khoanThuId, dsHo,
                         ho -> tinhSoTien(kt, ho));
-
                 for (HoKhau ho : dsHo) {
                     tongDuKien = tongDuKien.add(tinhSoTien(kt, ho));
                 }
@@ -137,7 +134,72 @@ public class KhoanThuService {
                   + " phiếu thu, không thể sửa. "
                   + "Nếu cần điều chỉnh, hãy tạo khoản thu bổ sung ở kỳ sau.");
         }
-        khoanThuDAO.update(kt);
+
+        // Chua ai nop nen phat sinh lai toan bo phai thu theo don gia, cach
+        // tinh va loai moi. Truoc day chi sua dong khoan_thu, so phai nop cua
+        // tung ho van giu gia cu (BUG-03).
+        Connection c = null;
+        try {
+            c = DatabaseConnection.getConnection();
+            c.setAutoCommit(false);
+
+            if (khoanThuDAO.trungTenTrongKy(c, kt.getTenKhoanThu(), kt.getKyThu(), kt.getId())) {
+                throw new IllegalArgumentException(
+                        "Kỳ " + kt.getKyThu() + " đã có khoản thu tên \""
+                      + kt.getTenKhoanThu() + "\"");
+            }
+            khoanThuDAO.update(c, kt);
+            phaiThuDAO.xoaTheoKhoanThu(c, kt.getId());
+            if (kt.laBatBuoc()) {
+                List<HoKhau> dsHo = hoCanPhatSinh(c, kt);
+                phaiThuDAO.phatSinhHangLoat(c, kt.getId(), dsHo,
+                        ho -> tinhSoTien(kt, ho));
+            }
+            c.commit();
+        } catch (SQLException | RuntimeException ex) {
+            if (c != null) {
+                c.rollback();
+            }
+            throw ex;
+        } finally {
+            if (c != null) {
+                c.setAutoCommit(true);
+                c.close();
+            }
+        }
+    }
+
+    /** Dong khoan thu: khong nhan them tien nua, van giu nguyen so lieu. */
+    public void dongKhoanThu(int khoanThuId) throws SQLException {
+        khoanThuDAO.capNhatTrangThai(khoanThuId, KhoanThu.DA_DONG);
+    }
+
+    /** Mo lai khoan thu da dong de tiep tuc thu. */
+    public void moLaiKhoanThu(int khoanThuId) throws SQLException {
+        khoanThuDAO.capNhatTrangThai(khoanThuId, KhoanThu.DANG_THU);
+    }
+
+    /**
+     * Danh sach ho can sinh dong phai thu cho mot khoan bat buoc.
+     *
+     * Bo qua ho co so tien bang 0 (vi du ho khong co xe voi phi gui xe theo so
+     * luong). Truoc day cac ho nay van co dong 0 d o trang thai CHUA_NOP va
+     * hien trong danh sach "ho chua nop" (BUG-05).
+     */
+    private List<HoKhau> hoCanPhatSinh(Connection c, KhoanThu kt) throws SQLException {
+        List<HoKhau> dsHo = hoKhauDAO.findDangO(c, kt.getDoiTuong());
+        kiemTraDuLieuHo(kt, dsHo);
+        List<HoKhau> canNop = new ArrayList<>();
+        for (HoKhau ho : dsHo) {
+            if (tinhSoTien(kt, ho).signum() > 0) {
+                canNop.add(ho);
+            }
+        }
+        if (canNop.isEmpty()) {
+            throw new IllegalStateException(
+                    "Không hộ nào phải nộp khoản này (ví dụ chưa hộ nào đăng ký loại xe đã chọn)");
+        }
+        return canNop;
     }
 
     public void xoa(int khoanThuId) throws SQLException {

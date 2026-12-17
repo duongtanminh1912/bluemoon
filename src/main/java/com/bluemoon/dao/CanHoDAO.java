@@ -108,4 +108,16 @@ public class CanHoDAO {
         ch.setTrangThai(rs.getString("trang_thai"));
         return ch;
     }
+
+    /** So can ho da ton tai chua. */
+    public boolean trungSoCanHo(String soCanHo) throws SQLException {
+        String sql = "SELECT 1 FROM can_ho WHERE so_can_ho = ?";
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, soCanHo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
 }

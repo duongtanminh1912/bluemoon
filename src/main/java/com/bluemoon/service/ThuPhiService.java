@@ -1,8 +1,10 @@
 package com.bluemoon.service;
 
 import com.bluemoon.config.DatabaseConnection;
+import com.bluemoon.dao.KhoanThuDAO;
 import com.bluemoon.dao.PhaiThuDAO;
 import com.bluemoon.dao.PhieuThuDAO;
+import com.bluemoon.model.KhoanThu;
 import com.bluemoon.model.PhaiThu;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.util.CurrencyUtil;
@@ -25,6 +27,7 @@ public class ThuPhiService {
 
     private final PhaiThuDAO  phaiThuDAO  = new PhaiThuDAO();
     private final PhieuThuDAO phieuThuDAO = new PhieuThuDAO();
+    private final KhoanThuDAO khoanThuDAO = new KhoanThuDAO();
 
     /**
      * Ghi nhan mot lan nop cho khoan BAT BUOC.
@@ -44,6 +47,10 @@ public class ThuPhiService {
             c = DatabaseConnection.getConnection();
             c.setAutoCommit(false);
 
+            // Gianh quyen sinh ma phieu TRUOC khi khoa bat ky dong nao, xem
+            // PhieuThuDAO.khoaSinhMa.
+            phieuThuDAO.khoaSinhMa(c);
+
             // Khoa dong phai thu den het transaction. Xem chu thich trong
             // PhaiThuDAO.findByIdForUpdate ve ly do.
             PhaiThu pt = phaiThuDAO.findByIdForUpdate(c, phaiThuId);
@@ -51,6 +58,7 @@ public class ThuPhiService {
                 throw new IllegalArgumentException(
                         "Không tìm thấy khoản phải nộp");
             }
+            kiemTraDangThu(c, pt.getKhoanThuId());
 
             BigDecimal conNo = pt.getConNo();
             if (conNo.signum() <= 0) {
@@ -88,6 +96,7 @@ public class ThuPhiService {
             throw ex;
         } finally {
             if (c != null) {
+                phieuThuDAO.moKhoaSinhMa(c);
                 c.setAutoCommit(true);
                 c.close();
             }
@@ -110,6 +119,8 @@ public class ThuPhiService {
         try {
             c = DatabaseConnection.getConnection();
             c.setAutoCommit(false);
+            phieuThuDAO.khoaSinhMa(c);
+            kiemTraDangThu(c, khoanThuId);
 
             PhieuThu p = new PhieuThu();
             p.setMaPhieu(phieuThuDAO.sinhMaPhieu(c, ngayNop));
@@ -133,6 +144,7 @@ public class ThuPhiService {
             throw ex;
         } finally {
             if (c != null) {
+                phieuThuDAO.moKhoaSinhMa(c);
                 c.setAutoCommit(true);
                 c.close();
             }
@@ -151,20 +163,23 @@ public class ThuPhiService {
             throw new IllegalArgumentException("Phải nhập lý do huỷ");
         }
 
-        PhieuThu p = phieuThuDAO.findById(phieuThuId);
-        if (p == null) {
-            throw new IllegalArgumentException("Không tìm thấy phiếu thu");
-        }
-        if (p.isDaHuy()) {
-            throw new IllegalArgumentException("Phiếu thu này đã bị huỷ");
-        }
-
         Connection c = null;
         try {
             c = DatabaseConnection.getConnection();
             c.setAutoCommit(false);
 
-            phieuThuDAO.danhDauHuy(c, phieuThuId, lyDo);
+            // Doc va khoa phieu TRONG transaction: hai nguoi huy cung luc thi
+            // nguoi thu hai doi, roi thay da_huy = 1 va dung lai (BUG-02).
+            PhieuThu p = phieuThuDAO.findByIdForUpdate(c, phieuThuId);
+            if (p == null) {
+                throw new IllegalArgumentException("Không tìm thấy phiếu thu");
+            }
+            if (p.isDaHuy()) {
+                throw new IllegalArgumentException("Phiếu thu này đã bị huỷ");
+            }
+
+            phieuThuDAO.danhDauHuy(c, phieuThuId, lyDo.trim(),
+                    Session.getIdNguoiDung());
 
             // Khoan tu nguyen khong co dong phai thu nen khong phai tru gi
             if (p.getPhaiThuId() != null) {
@@ -191,6 +206,19 @@ public class ThuPhiService {
                 c.setAutoCommit(true);
                 c.close();
             }
+        }
+    }
+
+    /** Khoan thu da dong thi khong nhan them tien. */
+    private void kiemTraDangThu(Connection c, int khoanThuId) throws SQLException {
+        String trangThai = khoanThuDAO.layTrangThai(c, khoanThuId);
+        if (trangThai == null) {
+            throw new IllegalArgumentException("Không tìm thấy khoản thu");
+        }
+        if (KhoanThu.DA_DONG.equals(trangThai)) {
+            throw new IllegalArgumentException(
+                    "Khoản thu này đã đóng, không nhận thêm tiền. "
+                  + "Mở lại khoản thu ở tab Khoản thu nếu cần.");
         }
     }
 

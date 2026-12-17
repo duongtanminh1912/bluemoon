@@ -19,8 +19,11 @@ public class MainFrame extends JFrame {
 
     private final HoKhauPanel   panelHoKhau   = new HoKhauPanel();
     private final NhanKhauPanel panelNhanKhau = new NhanKhauPanel();
+    private final TamTruTamVangPanel panelTamTruTamVang = new TamTruTamVangPanel();
+    private final PhuongTienPanel panelPhuongTien = new PhuongTienPanel();
     private final KhoanThuPanel panelKhoanThu = new KhoanThuPanel();
     private final ThuPhiPanel   panelThuPhi   = new ThuPhiPanel();
+    private final HoaDonDichVuPanel panelHoaDon = new HoaDonDichVuPanel();
     private final ThongKePanel  panelThongKe  = new ThongKePanel();
     private final TaiKhoanPanel panelTaiKhoan = new TaiKhoanPanel();
 
@@ -35,8 +38,11 @@ public class MainFrame extends JFrame {
 
         tab.addTab("Hộ khẩu", panelHoKhau);
         tab.addTab("Nhân khẩu", panelNhanKhau);
+        tab.addTab("Tạm trú / Tạm vắng", panelTamTruTamVang);
+        tab.addTab("Phương tiện", panelPhuongTien);
         tab.addTab("Khoản thu", panelKhoanThu);
         tab.addTab("Thu phí", panelThuPhi);
+        tab.addTab("Điện nước", panelHoaDon);
         tab.addTab("Thống kê", panelThongKe);
         tab.addTab("Tài khoản", panelTaiKhoan);
 
@@ -100,6 +106,12 @@ public class MainFrame extends JFrame {
             panelHoKhau.napDanhSach();
         } else if (dangXem == panelNhanKhau) {
             panelNhanKhau.napDanhSach();
+        } else if (dangXem == panelTamTruTamVang) {
+            panelTamTruTamVang.napDanhSach();
+        } else if (dangXem == panelPhuongTien) {
+            panelPhuongTien.napDanhSach();
+        } else if (dangXem == panelHoaDon) {
+            panelHoaDon.napDanhSach();
         } else if (dangXem == panelKhoanThu) {
             panelKhoanThu.napDanhSach();
         } else if (dangXem == panelThuPhi) {

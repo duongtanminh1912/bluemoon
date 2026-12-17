@@ -95,13 +95,19 @@ public class TamTruTamVangDAO {
     }
 
     public int insertTamVang(TamVang tv) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection()) {
+            return insertTamVang(c, tv);
+        }
+    }
+
+    /** Chen trong transaction cua nguoi goi. */
+    public int insertTamVang(Connection c, TamVang tv) throws SQLException {
         String sql = """
                 INSERT INTO tam_vang (nhan_khau_id, tu_ngay, den_ngay,
                                       noi_den, ly_do)
                 VALUES (?, ?, ?, ?, ?)
                 """;
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps =
+        try (PreparedStatement ps =
                      c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, tv.getNhanKhauId());
             DaoUtil.setNgay(ps, 2, tv.getTuNgay());
@@ -118,8 +124,26 @@ public class TamTruTamVangDAO {
         }
     }
 
+    /** nhan_khau_id cua mot ban ghi tam vang, null neu khong ton tai. */
+    public Integer findNhanKhauIdCuaTamVang(Connection c, int id) throws SQLException {
+        String sql = "SELECT nhan_khau_id FROM tam_vang WHERE id = ? FOR UPDATE";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : null;
+            }
+        }
+    }
+
     public void deleteTamVang(int id) throws SQLException {
         xoa("DELETE FROM tam_vang WHERE id = ?", id);
+    }
+
+    public void deleteTamVang(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM tam_vang WHERE id = ?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
     }
 
     // ----------------------------- CHUNG -------------------------------

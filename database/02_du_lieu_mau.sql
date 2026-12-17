@@ -271,6 +271,27 @@ VALUES
   ('PT202608-0009', 27, 4, 9, 1530000, '2026-08-15', 'CHUYEN_KHOAN', 1);
 
 -- ---------------------------------------------------------------------
+-- Hoa don dien, nuoc, internet thu ho (v2.0) - ky 2026-10 va 2026-11
+-- ---------------------------------------------------------------------
+INSERT INTO hoa_don_dich_vu (ho_khau_id, loai, ky, so_tien, ngay_thong_bao) VALUES
+  (1, 'DIEN',     '2026-10',  612000, '2026-11-05'),
+  (1, 'NUOC',     '2026-10',   98000, '2026-11-05'),
+  (2, 'DIEN',     '2026-10',  845000, '2026-11-05'),
+  (2, 'NUOC',     '2026-10',  156000, '2026-11-05'),
+  (2, 'INTERNET', '2026-10',  220000, '2026-11-05'),
+  (3, 'DIEN',     '2026-10',  930500, '2026-11-05'),
+  (3, 'NUOC',     '2026-10',  187000, '2026-11-05'),
+  (9, 'DIEN',     '2026-10', 2150000, '2026-11-05'),
+  (9, 'INTERNET', '2026-10',  330000, '2026-11-05'),
+  (1, 'DIEN',     '2026-11',  587000, '2026-12-05'),
+  (2, 'DIEN',     '2026-11',  792000, '2026-12-05'),
+  (2, 'NUOC',     '2026-11',  149000, '2026-12-05'),
+  (2, 'INTERNET', '2026-11',  220000, '2026-12-05'),
+  (3, 'DIEN',     '2026-11',  901000, '2026-12-05'),
+  (5, 'DIEN',     '2026-11',  455000, '2026-12-05'),
+  (9, 'DIEN',     '2026-11', 1985000, '2026-12-05');
+
+-- ---------------------------------------------------------------------
 -- Kiem tra nhanh sau khi chay xong
 -- ---------------------------------------------------------------------
 SELECT 'So ho dang o'      AS chi_tieu, COUNT(*) AS gia_tri FROM ho_khau  WHERE trang_thai = 'DANG_O'
@@ -281,4 +302,8 @@ SELECT 'So khoan thu',     COUNT(*) FROM khoan_thu
 UNION ALL
 SELECT 'So dong phai thu', COUNT(*) FROM phai_thu
 UNION ALL
-SELECT 'So phieu thu',     COUNT(*) FROM phieu_thu;
+SELECT 'So phieu thu',     COUNT(*) FROM phieu_thu
+UNION ALL
+SELECT 'So phuong tien',   COUNT(*) FROM phuong_tien
+UNION ALL
+SELECT 'So hoa don dv',    COUNT(*) FROM hoa_don_dich_vu;

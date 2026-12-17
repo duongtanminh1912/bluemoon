@@ -14,7 +14,7 @@ public class PhieuThuDAO {
     private static final String CHON = """
             SELECT p.id, p.ma_phieu, p.phai_thu_id, p.khoan_thu_id, p.ho_khau_id,
                    p.so_tien, p.ngay_nop, p.hinh_thuc, p.nguoi_thu_id,
-                   p.ghi_chu, p.da_huy, p.ngay_tao,
+                   p.ghi_chu, p.da_huy, p.ly_do_huy, p.ngay_tao,
                    kt.ten_khoan_thu, kt.ky_thu,
                    hk.ma_ho_khau, ch.so_can_ho,
                    nk.ho_ten AS ten_chu_ho,
@@ -62,18 +62,74 @@ public class PhieuThuDAO {
      * Dem trong cung Connection cua transaction dang mo, nho vay hai phieu tao
      * gan nhau khong nhan cung mot ma.
      */
+    /**
+     * Sinh ma phieu tiep theo cua thang, dang PT202609-0007.
+     *
+     * Lay so lon nhat dang co cong 1 (khong dem COUNT(*)), va PHAI goi sau
+     * khoaSinhMa trong cung transaction. Truoc day hai may thu tien cho hai ho
+     * khac nhau cung luc doc cung mot COUNT(*), sinh trung ma, va may thu hai
+     * bi loi UNIQUE (BUG-01).
+     */
     public String sinhMaPhieu(Connection c, LocalDate ngayNop) throws SQLException {
         String ky = String.format("%04d%02d",
                 ngayNop.getYear(), ngayNop.getMonthValue());
         String sql = """
-                SELECT COUNT(*) FROM phieu_thu
-                WHERE DATE_FORMAT(ngay_nop, '%Y%m') = ?
+                SELECT COALESCE(MAX(CAST(SUBSTRING(ma_phieu, 10) AS UNSIGNED)), 0)
+                FROM phieu_thu
+                WHERE ma_phieu LIKE ?
                 """;
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, ky);
+            ps.setString(1, "PT" + ky + "-%");
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                return String.format("PT%s-%04d", ky, rs.getInt(1) + 1);
+                return String.format("PT%s-%04d", ky, rs.getLong(1) + 1);
+            }
+        }
+    }
+
+    /** Ten khoa dung chung cho moi may khi sinh ma phieu. */
+    private static final String KHOA_SINH_MA = "bluemoon.sinh_ma_phieu";
+
+    /**
+     * Gianh quyen sinh ma phieu cho ket noi nay (GET_LOCK cua MySQL).
+     *
+     * Moi thao tac tao phieu thu deu goi ham nay DAU TIEN trong transaction,
+     * truoc khi khoa bat ky dong nao, de khong the co vong cho khoa. May thu
+     * hai se doi toi khi may thu nhat commit va goi moKhoaSinhMa.
+     */
+    public void khoaSinhMa(Connection c) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT GET_LOCK(?, 15)")) {
+            ps.setString(1, KHOA_SINH_MA);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next() || rs.getInt(1) != 1) {
+                    throw new IllegalStateException(
+                            "Máy khác đang ghi phiếu thu, hãy thử lại sau ít giây");
+                }
+            }
+        }
+    }
+
+    /** Tra quyen sinh ma phieu. Goi sau commit hoac rollback. */
+    public void moKhoaSinhMa(Connection c) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT RELEASE_LOCK(?)")) {
+            ps.setString(1, KHOA_SINH_MA);
+            ps.executeQuery().close();
+        }
+    }
+
+    /**
+     * Doc mot phieu thu va khoa rieng dong phieu_thu do den het transaction.
+     *
+     * Dung khi huy phieu: kiem tra da_huy phai nam trong cung transaction voi
+     * lenh danh dau huy, neu khong hai nguoi huy cung luc se cung qua duoc
+     * buoc kiem tra va so da nop bi tru hai lan (BUG-02).
+     */
+    public PhieuThu findByIdForUpdate(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps =
+                     c.prepareStatement(CHON + " WHERE p.id = ? FOR UPDATE OF p")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
             }
         }
     }
@@ -128,18 +184,20 @@ public class PhieuThuDAO {
      * Danh dau huy. Khong dung DELETE: ke toan can doi chieu lai khi co khieu
      * nai, nen moi thao tac phai giu duoc vet.
      */
-    public void danhDauHuy(Connection c, int phieuThuId, String lyDo)
-            throws SQLException {
+    public void danhDauHuy(Connection c, int phieuThuId, String lyDo,
+                           int nguoiHuyId) throws SQLException {
         String sql = """
                 UPDATE phieu_thu
-                SET da_huy = 1,
-                    ghi_chu = CONCAT(COALESCE(ghi_chu, ''), ' [HUY] ', ?)
-                WHERE id = ?
+                SET da_huy = 1, ly_do_huy = ?, ngay_huy = NOW(), nguoi_huy_id = ?
+                WHERE id = ? AND da_huy = 0
                 """;
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, lyDo == null ? "" : lyDo);
-            ps.setInt(2, phieuThuId);
-            ps.executeUpdate();
+            ps.setString(1, lyDo);
+            ps.setInt(2, nguoiHuyId);
+            ps.setInt(3, phieuThuId);
+            if (ps.executeUpdate() != 1) {
+                throw new IllegalArgumentException("Phiếu thu này đã bị huỷ");
+            }
         }
     }
 
@@ -156,6 +214,7 @@ public class PhieuThuDAO {
         p.setNguoiThuId(rs.getInt("nguoi_thu_id"));
         p.setGhiChu(rs.getString("ghi_chu"));
         p.setDaHuy(rs.getBoolean("da_huy"));
+        p.setLyDoHuy(rs.getString("ly_do_huy"));
         p.setNgayTao(DaoUtil.toLocalDateTime(rs.getTimestamp("ngay_tao")));
         p.setTenKhoanThu(rs.getString("ten_khoan_thu"));
         p.setKyThu(rs.getString("ky_thu"));

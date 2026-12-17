@@ -54,8 +54,10 @@ public class KhoanThuPanel extends JPanel {
         JButton btnSua    = UiUtil.nut("Sửa");
         JButton btnXoa    = UiUtil.nut("Xoá");
         JButton btnLamMoi = UiUtil.nut("Làm mới");
+        JButton btnDong   = UiUtil.nut("Đóng / Mở lại");
 
         btnTao.addActionListener(e -> taoKhoanThu());
+        btnDong.addActionListener(e -> doiTrangThai());
         btnSua.addActionListener(e -> suaKhoanThu());
         btnXoa.addActionListener(e -> xoaKhoanThu());
         btnLamMoi.addActionListener(e -> napDanhSach());
@@ -63,6 +65,7 @@ public class KhoanThuPanel extends JPanel {
         thanh.add(btnTao);
         thanh.add(btnSua);
         thanh.add(btnXoa);
+        thanh.add(btnDong);
         thanh.add(btnLamMoi);
         thanh.add(Box.createHorizontalStrut(16));
         thanh.add(UiUtil.nhan(
@@ -138,6 +141,34 @@ public class KhoanThuPanel extends JPanel {
         }
         UiUtil.chayNen(this, () -> {
             service.capNhat(hop.getKhoanThu());
+            return null;
+        }, khongDung -> napDanhSach());
+    }
+
+    /**
+     * Dong khoan thu (khong nhan them tien) hoac mo lai. So lieu da thu va
+     * cong no van giu nguyen, chi chan ghi nhan nop moi.
+     */
+    private void doiTrangThai() {
+        KhoanThu kt = model.getAt(UiUtil.dongDangChon(bang));
+        if (kt == null) {
+            UiUtil.canhBao(this, "Hãy chọn một khoản thu");
+            return;
+        }
+        boolean dangThu = KhoanThu.DANG_THU.equals(kt.getTrangThai());
+        String hoi = dangThu
+                ? "Đóng khoản thu \"" + kt.getTenKhoanThu() + "\" kỳ " + kt.getKyThu()
+                  + "?\nSau khi đóng sẽ không ghi nhận thêm tiền cho khoản này."
+                : "Mở lại khoản thu \"" + kt.getTenKhoanThu() + "\" để tiếp tục thu?";
+        if (!UiUtil.xacNhan(this, hoi)) {
+            return;
+        }
+        UiUtil.chayNen(this, () -> {
+            if (dangThu) {
+                service.dongKhoanThu(kt.getId());
+            } else {
+                service.moLaiKhoanThu(kt.getId());
+            }
             return null;
         }, khongDung -> napDanhSach());
     }

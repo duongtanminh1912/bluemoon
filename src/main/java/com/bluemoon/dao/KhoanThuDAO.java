@@ -86,6 +86,34 @@ public class KhoanThuDAO {
     }
 
     public void update(KhoanThu kt) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection()) {
+            update(c, kt);
+        }
+    }
+
+    /** Trang thai DANG_THU / DA_DONG cua mot khoan thu, null neu khong co. */
+    public String layTrangThai(Connection c, int khoanThuId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT trang_thai FROM khoan_thu WHERE id = ?")) {
+            ps.setInt(1, khoanThuId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    public void capNhatTrangThai(int khoanThuId, String trangThai) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "UPDATE khoan_thu SET trang_thai = ? WHERE id = ?")) {
+            ps.setString(1, trangThai);
+            ps.setInt(2, khoanThuId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Cap nhat trong transaction cua nguoi goi. */
+    public void update(Connection c, KhoanThu kt) throws SQLException {
         String sql = """
                 UPDATE khoan_thu
                 SET ten_khoan_thu = ?, loai = ?, cach_tinh = ?, doi_tuong = ?,
@@ -93,8 +121,7 @@ public class KhoanThuDAO {
                     trang_thai = ?, ghi_chu = ?
                 WHERE id = ?
                 """;
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, kt.getTenKhoanThu());
             ps.setString(2, kt.getLoai());
             ps.setString(3, kt.getCachTinh());

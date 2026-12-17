@@ -119,6 +119,42 @@ public class NhanKhauDAO {
         }
     }
 
+    /** Doi trang thai trong transaction cua nguoi goi. */
+    public void capNhatTrangThai(Connection c, int id, String trangThai)
+            throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "UPDATE nhan_khau SET trang_thai = ? WHERE id = ?")) {
+            ps.setString(1, trangThai);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
+
+    /**
+     * Doi trang thai chi khi nguoi do dang o trang thai tuTrangThai. Mot lenh
+     * UPDATE duy nhat nen khong can doc truoc roi ghi sau.
+     */
+    public void capNhatTrangThaiNeu(Connection c, int id, String tuTrangThai,
+                                    String sangTrangThai) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "UPDATE nhan_khau SET trang_thai = ? WHERE id = ? AND trang_thai = ?")) {
+            ps.setString(1, sangTrangThai);
+            ps.setInt(2, id);
+            ps.setString(3, tuTrangThai);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Chuyen nguoi sang ho khac (tach ho, chuyen den). */
+    public void capNhatHoKhau(Connection c, int id, int hoKhauId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "UPDATE nhan_khau SET ho_khau_id = ? WHERE id = ?")) {
+            ps.setInt(1, hoKhauId);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
+
     /** Doi trang thai, dung khi ghi nhan bien dong chuyen di hoac tu. */
     public void capNhatTrangThai(int id, String trangThai) throws SQLException {
         String sql = "UPDATE nhan_khau SET trang_thai = ? WHERE id = ?";

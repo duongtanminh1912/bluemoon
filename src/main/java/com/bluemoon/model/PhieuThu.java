@@ -67,6 +67,11 @@ public class PhieuThu {
     public String getGhiChu()                 { return ghiChu; }
     public void setGhiChu(String v)           { this.ghiChu = v; }
 
+    /** Ly do huy phieu, luu o cot rieng ly_do_huy thay vi chen vao ghi chu. */
+    private String lyDoHuy;
+    public String getLyDoHuy()                { return lyDoHuy; }
+    public void setLyDoHuy(String v)          { this.lyDoHuy = v; }
+
     public boolean isDaHuy()                  { return daHuy; }
     public void setDaHuy(boolean v)           { this.daHuy = v; }
 

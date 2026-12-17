@@ -47,9 +47,17 @@ public class AuthService {
         return tk;
     }
 
-    /** Dang ky tai khoan moi cho thanh vien Ban quan tri. */
+    /**
+     * Dang ky tai khoan moi cho thanh vien Ban quan tri. Chi Truong ban duoc
+     * goi. Truoc day chi giao dien chan, goi thang service thi Ke toan van tao
+     * duoc tai khoan Truong ban (BUG-09).
+     */
     public void dangKy(TaiKhoan tk, String matKhau, String xacNhan)
             throws SQLException {
+        if (!Session.laTruongBan()) {
+            throw new IllegalStateException(
+                    "Chỉ Trưởng ban mới được tạo tài khoản");
+        }
         kiemTraThongTin(tk);
         kiemTraMatKhau(matKhau, xacNhan);
 
@@ -86,6 +94,23 @@ public class AuthService {
     /** Cap nhat thong tin ca nhan va vai tro. Chi Truong ban duoc doi vai tro. */
     public void capNhat(TaiKhoan tk) throws SQLException {
         kiemTraThongTin(tk);
+
+        // Truong ban sua duoc moi tai khoan. Nguoi khac chi sua thong tin ca
+        // nhan cua chinh minh, khong tu doi vai tro hay trang thai (BUG-09).
+        if (!Session.laTruongBan()) {
+            TaiKhoan hienTai = Session.getTaiKhoan();
+            if (hienTai == null || hienTai.getId() != tk.getId()) {
+                throw new IllegalStateException(
+                        "Chỉ Trưởng ban mới được sửa tài khoản của người khác");
+            }
+            TaiKhoan cu = dao.findById(tk.getId());
+            if (cu == null
+                    || !cu.getVaiTro().equals(tk.getVaiTro())
+                    || cu.isHoatDong() != tk.isHoatDong()) {
+                throw new IllegalStateException(
+                        "Chỉ Trưởng ban mới được đổi vai trò hoặc khoá tài khoản");
+            }
+        }
 
         // Khong duoc khoa hoac ha cap Truong ban cuoi cung, neu khong se khong
         // con ai quan ly duoc tai khoan nua.
